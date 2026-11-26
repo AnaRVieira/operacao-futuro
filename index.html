@@ -1,0 +1,1823 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Escape Game: Operação Futuro</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #050918;
+        --panel: #0c1530;
+        --panel2: #101d40;
+        --line: #1d3566;
+        --cyan: #27f0ff;
+        --mag: #ff3ea5;
+        --amber: #ffc24b;
+        --ok: #3dffa2;
+        --bad: #ff4d6d;
+        --text: #e6f1ff;
+        --muted: #8aa4c8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+      body {
+        background:
+          radial-gradient(1200px 600px at 50% -10%, #16307a55, transparent 70%),
+          var(--bg);
+        color: var(--text);
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(39, 240, 255, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(39, 240, 255, 0.05) 1px, transparent 1px);
+        background-size: 42px 42px;
+      }
+      .display {
+        font-family: Orbitron, sans-serif;
+        letter-spacing: 0.06em;
+      }
+      .wrap {
+        position: relative;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 24px 18px 60px;
+      }
+      .hidden {
+        display: none !important;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      .btn {
+        background: transparent;
+        color: var(--cyan);
+        border: 1px solid var(--cyan);
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-weight: 700;
+        transition: 0.15s;
+      }
+      .btn:hover {
+        background: #27f0ff1a;
+        box-shadow: 0 0 18px #27f0ff55;
+      }
+      .btn.primary {
+        background: var(--cyan);
+        color: #021018;
+        box-shadow: 0 0 22px #27f0ff66;
+      }
+      .btn.primary:hover {
+        filter: brightness(1.1);
+      }
+      .btn.warn {
+        color: var(--amber);
+        border-color: var(--amber);
+      }
+      .btn.warn:hover {
+        background: #ffc24b1a;
+        box-shadow: 0 0 18px #ffc24b55;
+      }
+      .btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+        box-shadow: none;
+        background: transparent;
+      }
+      .btn.ghost {
+        color: var(--muted);
+        border-color: var(--line);
+      }
+      .intro {
+        text-align: center;
+        padding: 40px 0 10px;
+      }
+      .kicker {
+        color: var(--mag);
+        font-weight: 700;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        font-size: 13px;
+      }
+      .title {
+        font-size: clamp(34px, 7vw, 68px);
+        font-weight: 900;
+        margin: 10px 0 6px;
+        background: linear-gradient(
+          90deg,
+          var(--cyan),
+          #8ef7ff 40%,
+          var(--mag)
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 0 18px #27f0ff44);
+      }
+      .subtitle {
+        color: var(--muted);
+        margin: 0 0 28px;
+      }
+      .panel {
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 22px;
+        box-shadow: 0 10px 40px #000a;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      @media (max-width: 760px) {
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .panel h3 {
+        font-family: Orbitron, sans-serif;
+        color: var(--cyan);
+        margin: 0 0 10px;
+        font-size: 16px;
+        letter-spacing: 0.08em;
+      }
+      .panel ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .panel li {
+        margin: 6px 0;
+      }
+      .objectives {
+        margin-top: 18px;
+      }
+      .setup {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-end;
+        justify-content: center;
+        margin-top: 22px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field label {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      input {
+        background: #050a1c;
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font: inherit;
+        min-width: 220px;
+      }
+      input:focus {
+        outline: none;
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 3px #27f0ff22;
+      }
+      .hud {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: center;
+        justify-content: space-between;
+        background: #050918ee;
+        backdrop-filter: blur(6px);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 12px 16px;
+        margin-bottom: 14px;
+      }
+      .hud .team {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .hud .team b {
+        color: var(--text);
+        font-size: 16px;
+      }
+      .clock {
+        font-family: Orbitron, sans-serif;
+        font-size: clamp(26px, 4vw, 38px);
+        font-weight: 900;
+        color: var(--cyan);
+        text-shadow: 0 0 16px #27f0ff88;
+      }
+      .clock.low {
+        color: var(--bad);
+        text-shadow: 0 0 16px #ff4d6d99;
+        animation: pulse 1s infinite;
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.55;
+        }
+      }
+      .stat {
+        font-size: 13px;
+        color: var(--muted);
+        text-align: center;
+      }
+      .stat b {
+        display: block;
+        font-family: Orbitron, sans-serif;
+        font-size: 20px;
+        color: var(--text);
+      }
+      .hud .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .progress {
+        height: 8px;
+        background: #0a1530;
+        border-radius: 99px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        margin: 0 0 22px;
+      }
+      .progress span {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, var(--cyan), var(--ok));
+        box-shadow: 0 0 12px var(--cyan);
+        transition: width 0.5s;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      @media (max-width: 900px) {
+        .cards {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 560px) {
+        .cards {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        position: relative;
+        text-align: left;
+        color: var(--text);
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 18px;
+        min-height: 170px;
+        transition: 0.2s;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .card:hover {
+        transform: translateY(-3px);
+        border-color: var(--cyan);
+        box-shadow: 0 0 24px #27f0ff33;
+      }
+      .card .num {
+        font-family: Orbitron, sans-serif;
+        font-size: 12px;
+        color: var(--mag);
+        letter-spacing: 0.15em;
+      }
+      .card h4 {
+        margin: 0;
+        font-family: Orbitron, sans-serif;
+        font-size: 17px;
+        letter-spacing: 0.04em;
+      }
+      .card .tech {
+        color: var(--cyan);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .card .status {
+        margin-top: auto;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--amber);
+      }
+      .card .frag {
+        font-family: Orbitron, sans-serif;
+        font-size: 14px;
+        color: var(--ok);
+      }
+      .card.solved {
+        border-color: var(--ok);
+        box-shadow: 0 0 22px #3dffa233;
+      }
+      .card.solved .status {
+        color: var(--ok);
+      }
+      .card.locked {
+        opacity: 0.4;
+        filter: grayscale(0.8);
+        cursor: not-allowed;
+      }
+      .card.locked:hover {
+        transform: none;
+        border-color: var(--line);
+        box-shadow: none;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: #02050ccc;
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        z-index: 20;
+        padding: 30px 14px;
+        overflow: auto;
+      }
+      .modal {
+        width: 100%;
+        max-width: 800px;
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 1px solid var(--cyan);
+        border-radius: 20px;
+        box-shadow: 0 0 50px #27f0ff33;
+        padding: 24px;
+        position: relative;
+      }
+      .modal h2 {
+        font-family: Orbitron, sans-serif;
+        font-size: clamp(20px, 3vw, 26px);
+        margin: 4px 0;
+      }
+      .modal .tech {
+        color: var(--cyan);
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+      .story {
+        color: #c6d8f5;
+        font-size: 15px;
+        margin: 10px 0 14px;
+      }
+      .mission {
+        background: #ff3ea512;
+        border: 1px solid #ff3ea555;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+      }
+      .mission b {
+        color: var(--mag);
+      }
+      .stage {
+        border-top: 1px solid var(--line);
+        margin-top: 16px;
+        padding-top: 12px;
+      }
+      .stage-h {
+        font-family: Orbitron, sans-serif;
+        color: var(--cyan);
+        font-size: 14px;
+        letter-spacing: 0.06em;
+      }
+      .note {
+        color: var(--muted);
+        font-size: 14px;
+        margin: 6px 0;
+      }
+      .opt {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        width: 100%;
+        text-align: left;
+        background: #050a1c;
+        border: 1px solid var(--line);
+        color: var(--text);
+        border-radius: 12px;
+        padding: 10px 14px;
+        margin: 8px 0;
+        transition: 0.15s;
+      }
+      .opt:hover {
+        border-color: var(--cyan);
+      }
+      .opt .key {
+        flex: 0 0 30px;
+        height: 30px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        font-family: Orbitron, sans-serif;
+        font-weight: 700;
+        border: 1px solid var(--line);
+        color: var(--cyan);
+      }
+      .opt.on {
+        border-color: var(--cyan);
+        background: #27f0ff14;
+        box-shadow: 0 0 16px #27f0ff33;
+      }
+      .opt.on .key {
+        background: var(--cyan);
+        color: #021018;
+        border-color: var(--cyan);
+      }
+      table.ra {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+      }
+      table.ra td {
+        padding: 6px 4px;
+        vertical-align: middle;
+      }
+      table.ra td.sit {
+        padding-right: 12px;
+      }
+      .tg {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .tg button {
+        min-width: 110px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: #050a1c;
+        color: var(--muted);
+        font-weight: 700;
+      }
+      .tg button.on-ra {
+        background: var(--cyan);
+        color: #021018;
+        border-color: var(--cyan);
+      }
+      .tg button.on-no {
+        background: var(--mag);
+        color: #fff;
+        border-color: var(--mag);
+      }
+      .tg button.on-n {
+        background: var(--amber);
+        color: #021018;
+        border-color: var(--amber);
+      }
+      .hint {
+        margin-top: 14px;
+        background: #ffc24b14;
+        border: 1px solid #ffc24b66;
+        color: #ffe3a6;
+        border-radius: 12px;
+        padding: 12px 14px;
+      }
+      .actions-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: space-between;
+        margin-top: 18px;
+      }
+      .feedback {
+        min-height: 24px;
+        margin-top: 12px;
+        font-weight: 700;
+      }
+      .feedback.bad {
+        color: var(--bad);
+      }
+      .shake {
+        animation: shake 0.4s;
+      }
+      @keyframes shake {
+        20%,
+        60% {
+          transform: translateX(-6px);
+        }
+        40%,
+        80% {
+          transform: translateX(6px);
+        }
+      }
+      .success {
+        text-align: center;
+        padding: 10px 0;
+      }
+      .success .big {
+        font-family: Orbitron, sans-serif;
+        font-size: 40px;
+        color: var(--ok);
+        text-shadow: 0 0 20px #3dffa288;
+        margin: 10px 0;
+      }
+      .close-x {
+        position: absolute;
+        top: 12px;
+        right: 14px;
+        background: none;
+        border: 0;
+        color: var(--muted);
+        font-size: 26px;
+        line-height: 1;
+      }
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #0c1530;
+        border: 1px solid var(--cyan);
+        color: var(--text);
+        padding: 12px 18px;
+        border-radius: 12px;
+        box-shadow: 0 0 24px #27f0ff44;
+        z-index: 50;
+        opacity: 0;
+        transition: 0.3s;
+        pointer-events: none;
+      }
+      .toast.show {
+        opacity: 1;
+      }
+      .end {
+        text-align: center;
+        padding: 30px 10px;
+      }
+      .end h1 {
+        font-size: clamp(28px, 5vw, 48px);
+        margin: 0 0 10px;
+      }
+      .end.good h1 {
+        color: var(--ok);
+        text-shadow: 0 0 24px #3dffa277;
+      }
+      .frags {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 10px;
+        margin: 26px 0;
+      }
+      @media (max-width: 700px) {
+        .frags {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      .fragbox {
+        background: #050a1c;
+        border: 1px solid var(--ok);
+        border-radius: 12px;
+        padding: 14px 6px;
+      }
+      .fragbox small {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .fragbox b {
+        font-family: Orbitron, sans-serif;
+        font-size: 18px;
+        color: var(--ok);
+      }
+      .foot {
+        margin-top: 24px;
+        color: var(--muted);
+        font-size: 13px;
+        text-align: center;
+      }
+
+      select.team-select {
+        -webkit-appearance: none;
+        appearance: none;
+        min-width: 230px;
+        padding: 12px 44px 12px 18px;
+        font-family: Orbitron, sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: var(--text);
+        background-color: #050a1c;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2327f0ff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 16px center;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+      select.team-select:hover {
+        border-color: var(--cyan);
+        box-shadow: 0 0 16px #27f0ff33;
+      }
+      select.team-select:focus {
+        outline: none;
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 3px #27f0ff22, 0 0 16px #27f0ff44;
+      }
+      select.team-select option {
+        background: #0c1530;
+        color: var(--text);
+        font-family: Inter, sans-serif;
+      }
+      .tiles {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        margin: 18px 0;
+      }
+      .tile {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 60px;
+        border: 1px solid var(--cyan);
+        border-radius: 12px;
+        background: #050a1c;
+        color: var(--cyan);
+        font-family: Orbitron, sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        box-shadow: 0 0 14px #27f0ff33;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section id="intro">
+        <div class="intro">
+          <div class="kicker">Missão tecnológica · 9.º ano</div>
+          <div class="title display">OPERAÇÃO FUTURO</div>
+          <p class="subtitle">
+            Escape Game: o sistema FUTURO foi comprometido. Restaurem-no antes
+            que os dados sejam definitivamente bloqueados.
+          </p>
+        </div>
+        <div class="grid2">
+          <div class="panel">
+            <h3>CONTEXTO</h3>
+            <p>
+              No ano de 2050, a rede tecnológica FUTURO, responsável por gerir
+              vários sistemas tecnológicos de uma região, foi comprometida.
+            </p>
+            <p>
+              Alguém bloqueou o acesso aos servidores e deixou seis ficheiros de
+              investigação protegidos. Cada ficheiro contém um desafio sobre uma
+              das tecnologias emergentes estudadas na aula.
+            </p>
+            <p>
+              Para restaurar o sistema, terão de resolver os seis dossiers e
+              recolher os fragmentos da chave de recuperação.
+            </p>
+          </div>
+          <div class="panel">
+            <h3>REGRAS DO JOGO</h3>
+            <ul>
+              <li>Trabalham em equipa (máximo: 4 elementos).</li>
+              <li>
+                Cada dossier corresponde a uma tecnologia e tem três etapas.
+              </li>
+              <li>
+                Só avançam para o dossier seguinte depois de resolver o
+                anterior.
+              </li>
+              <li>
+                Podem pedir uma pista, mas cada pista tem uma penalização de
+                <b>1 minuto</b>.
+              </li>
+              <li>
+                Cada dossier resolvido dá uma letra da palavra da equipa. No
+                final, as seis letras formam a chave que restaura o sistema
+                FUTURO.
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="panel objectives">
+          <h3>O QUE VAMOS APRENDER</h3>
+          <p>
+            <b>Tecnologias emergentes</b> são inovações em diversas áreas da
+            tecnologia que têm potencial para transformar a sociedade, mas que
+            ainda não se consolidaram.
+          </p>
+          <ul>
+            <li>Explicar o que são tecnologias emergentes.</li>
+            <li>Distinguir diferentes tecnologias emergentes.</li>
+            <li>Identificar 4 características de cada tecnologia emergente.</li>
+            <li>
+              Reconhecer situações do dia-a-dia em que cada tecnologia está
+              presente.
+            </li>
+            <li>Indicar vantagens e desvantagens de cada tecnologia.</li>
+          </ul>
+        </div>
+        <div class="setup">
+          <div class="field">
+            <label for="team">Nome da equipa (opcional)</label
+            ><input id="team" maxlength="30" placeholder="Ex.: Os Inovadores" />
+          </div>
+          <button class="btn primary" id="startBtn" style="padding: 12px 26px">
+            INICIAR MISSÃO
+          </button>
+        </div>
+      </section>
+
+      <section id="game" class="hidden">
+        <div class="hud">
+          <div class="team">Equipa<br /><b id="teamName">—</b></div>
+          <div class="clock" id="clock">50:00</div>
+          <div class="stat">Letras<b id="wordView">_ _ _ _ _ _</b></div>
+          <div class="stat">Penalizações<b id="penCount">0 min</b></div>
+          <div class="actions">
+            <button class="btn ghost" id="resetBtn">Reiniciar</button>
+          </div>
+        </div>
+        <div class="progress"><span id="bar"></span></div>
+        <div class="cards" id="cards"></div>
+        <p class="foot">
+          Cada dossier tem três etapas. Cliquem num dossier para o abrir.
+        </p>
+      </section>
+
+      <section id="final" class="hidden">
+        <div class="end good panel">
+          <div class="kicker" id="finalKicker">
+            Todos os dossiers resolvidos
+          </div>
+          <h1 class="display" id="finalTitle">SISTEMA BLOQUEADO</h1>
+          <div id="finalPrompt">
+            <p>
+              As letras recebidas estão aqui desordenadas. Formem a palavra-chave e introduzam-na para restaurar o sistema FUTURO.
+            </p>
+            <div class="tiles" id="scrambled"></div>
+            <p class="note" id="keyHint" style="color:var(--amber);font-family:Orbitron,sans-serif;letter-spacing:.15em;min-height:22px;white-space:pre-line"></p>
+            <button class="btn warn" id="keyHintBtn" onclick="useKeyHint()">Pedir pista (sem penalização)</button>
+            <div class="field" style="align-items: center; margin: 18px 0">
+              <input
+                id="keyInput"
+                maxlength="12"
+                placeholder="Palavra-chave"
+                style="
+                  text-align: center;
+                  text-transform: uppercase;
+                  font-family: Orbitron, sans-serif;
+                  letter-spacing: 0.2em;
+                  min-width: 260px;
+                "
+              />
+            </div>
+            <button class="btn primary" onclick="checkKey()">
+              RESTAURAR SISTEMA
+            </button>
+            <div class="feedback bad" id="keyFb"></div>
+          </div>
+          <div id="finalSuccess" class="hidden"></div>
+          <p id="finalTime"></p>
+          <button class="btn" onclick="resetAll()">Nova missão</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="overlay hidden" id="overlay">
+      <div class="modal" id="modal"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script>
+      /* ===== CONFIGURAÇÃO (editar antes da sessão) ===== */
+      const CONFIG = {
+        MAX_TEAMS: 11,
+        // Uma palavra de 6 letras por equipa (equipa 1 usa a 1.ª, etc.). Mantenham pelo menos MAX_TEAMS palavras.
+        TEAM_WORDS: [
+          "SENSOR",
+          "CÓDIGO",
+          "PADRÃO",
+          "IMAGEM",
+          "CIDADE",
+          "MODELO",
+          "ÓCULOS",
+          "CÂMARA",
+          "FUTURO",
+          "TREINO",
+          "TAREFA",
+        ],
+        // Descrição simples de cada palavra (mesma ordem de TEAM_WORDS). É a pista gratuita do ecrã final.
+        TEAM_WORD_HINTS: [
+          "Aparelho que recolhe informação do ambiente, como a temperatura ou a humidade.",
+          "Conjunto de instruções escritas numa linguagem de programação.",
+          "Regularidade que um sistema consegue identificar nos dados.",
+          "Representação visual captada por uma câmara ou criada por um computador.",
+          "Local com muitos edifícios, serviços e habitantes, onde se aplicam as Smart Cities.",
+          "Representação simplificada da realidade, usada para prever ou explicar algo.",
+          "Equipamento usado na cabeça para mostrar imagens em realidade virtual ou aumentada.",
+          "Equipamento que capta imagens, presente em telemóveis e em muitos dispositivos.",
+          "O tempo que ainda vai acontecer, para onde apontam as tecnologias emergentes.",
+          "Processo de ensinar um sistema com exemplos para que aprenda a identificar padrões.",
+          "Trabalho ou missão que um sistema ou uma pessoa tem de realizar.",
+        ],
+        // Ordem dos dossiers por equipa (cada lista tem os números 1 a 6, sem repetir). Mantenham pelo menos MAX_TEAMS ordens.
+        TEAM_ORDERS: [
+          [1, 2, 3, 4, 5, 6],
+          [6, 5, 4, 3, 2, 1],
+          [3, 1, 5, 2, 6, 4],
+          [2, 4, 6, 1, 3, 5],
+          [5, 3, 1, 6, 4, 2],
+          [4, 6, 2, 5, 1, 3],
+          [1, 4, 2, 6, 5, 3],
+          [6, 2, 5, 1, 3, 4],
+          [2, 5, 4, 3, 6, 1],
+          [3, 6, 1, 4, 2, 5],
+          [5, 1, 6, 3, 4, 2],
+        ],
+        PENALTY_SECONDS: 60,
+        START_MINUTES: 50,
+      }
+
+      /* ===== DOSSIERS =====
+   Cada dossier tem 3 etapas:
+   - multi: selecionar as opções corretas (answer = lista de chaves)
+   - class: classificar cada item como Vantagem (V) ou Desvantagem (D) (answer = mapa chave -> V/D)
+*/
+      const DOSSIERS = [
+        {
+          id: 1,
+          title: "O Padrão Oculto",
+          tech: "Machine Learning",
+          story:
+            "Relatório da equipa financeira, 03:12: o sistema de deteção de fraude da rede FUTURO assinalou centenas de transações suspeitas numa só noite. Ninguém escreveu uma regra para cada caso. O sistema foi treinado com milhares de transações antigas, já classificadas, e aprendeu a identificar padrões a partir delas. Antes de recuperarem o módulo, precisam de perceber como é que um sistema destes aprende.",
+          mission:
+            "Concluam as três etapas: características, situações do dia-a-dia e vantagens e desvantagens.",
+          stages: [
+            {
+              label: "Características",
+              type: "multi",
+              prompt:
+                "Selecionem 4 características verdadeiras de Machine Learning.",
+              options: [
+                { k: "A", t: "Aprende padrões a partir de dados." },
+                {
+                  k: "B",
+                  t: "É treinado com exemplos para realizar previsões ou classificações.",
+                },
+                {
+                  k: "C",
+                  t: "Acerta sempre, mesmo quando os dados são incompletos ou incorretos.",
+                },
+                {
+                  k: "D",
+                  t: "Os dados utilizados no treino podem influenciar os resultados.",
+                },
+                { k: "E", t: "É apenas outro nome para Realidade Virtual." },
+                {
+                  k: "F",
+                  t: "Consegue analisar dados novos que não estavam presentes no treino.",
+                },
+              ],
+              answer: ["A", "B", "D", "F"],
+            },
+            {
+              label: "Situações do dia-a-dia",
+              type: "multi",
+              prompt:
+                "Selecionem 2 situações do dia-a-dia em que Machine Learning está presente.",
+              options: [
+                {
+                  k: "A",
+                  t: "Um filtro que separa automaticamente o spam do correio eletrónico.",
+                },
+                {
+                  k: "B",
+                  t: "Sugestões de músicas ou vídeos com base no histórico de visualizações.",
+                },
+                { k: "C", t: "Ligar a luz da sala através de uma aplicação." },
+                {
+                  k: "D",
+                  t: "Ver um objeto 3D sobreposto à imagem da câmara.",
+                },
+              ],
+              answer: ["A", "B"],
+            },
+            {
+              label: "Vantagens",
+              type: "multi",
+              prompt: "Selecionem as 2 vantagens de Machine Learning.",
+              options: [
+                {
+                  k: "A",
+                  t: "Automatiza a análise de grandes volumes de dados.",
+                },
+                {
+                  k: "B",
+                  t: "Deteta padrões que uma pessoa dificilmente conseguiria ver.",
+                },
+                {
+                  k: "C",
+                  t: "Pode reproduzir preconceitos presentes nos dados de treino.",
+                },
+                {
+                  k: "D",
+                  t: "Precisa de muitos dados e pode ser difícil perceber porque decide como decide.",
+                },
+                {
+                  k: "E",
+                  t: "Tem vários algoritmos diferentes, cada um com a sua forma de aprender.",
+                },
+                { k: "F", t: "É um dos ramos da Inteligência Artificial." },
+              ],
+              answer: ["A", "B"],
+            },
+          ],
+          hint: "A tecnologia ML aprende com exemplos, por isso depende dos dados. Desconfiem de afirmações com 'sempre' ou 'apenas'. Nas desvantagens, pensem em erros, preconceitos ou dificuldade em explicar as decisões.",
+        },
+        {
+          id: 2,
+          title: "A Inteligência por Detrás do Ecrã",
+          tech: "Inteligência Artificial",
+          story:
+            'Último registo do assistente digital da rede FUTURO: "Fui desligado porque ninguém consegue distinguir o que eu realmente faço do que se diz sobre mim." O assistente consegue responder a perguntas, resumir textos e ajudar em tarefas. A Inteligência Artificial executa funções consideradas inteligentes e pode reconhecer padrões e apoiar decisões, mas também comete erros. O servidor só será reativado quando a equipa separar os factos das ideias erradas e identificar os riscos da IA.',
+          mission:
+            "Concluam as três etapas: características, situações do dia-a-dia e desvantagens.",
+          stages: [
+            {
+              label: "Características",
+              type: "multi",
+              prompt:
+                "Selecionem 4 características verdadeiras de Inteligência Artificial.",
+              options: [
+                {
+                  k: "A",
+                  t: "Reconhece padrões e apoia a tomada de decisões.",
+                },
+                {
+                  k: "B",
+                  t: "Compreende sempre o contexto de uma conversa exatamente como um ser humano.",
+                },
+                {
+                  k: "C",
+                  t: "Pode produzir texto, imagens, áudio ou outros conteúdos.",
+                },
+                {
+                  k: "D",
+                  t: "Pode cometer erros e apresentar informação incorreta.",
+                },
+                {
+                  k: "E",
+                  t: "Aprende sozinha com todas as conversas que tem com qualquer utilizador.",
+                },
+                {
+                  k: "F",
+                  t: "Pode apoiar a aprendizagem, mas os resultados devem ser verificados.",
+                },
+              ],
+              answer: ["A", "C", "D", "F"],
+            },
+            {
+              label: "Situações do dia-a-dia",
+              type: "multi",
+              prompt:
+                "Selecionem 2 situações do dia-a-dia em que Inteligência Artificial está presente.",
+              options: [
+                {
+                  k: "A",
+                  t: "Um assistente digital que responde a perguntas e resume textos.",
+                },
+                { k: "B", t: "Enviar uma mensagem de texto a um amigo." },
+                { k: "C", t: "Tradução automática de um texto." },
+                {
+                  k: "D",
+                  t: "Ver um modelo 3D sobreposto à sala pela câmara.",
+                },
+              ],
+              answer: ["A", "C"],
+            },
+            {
+              label: "Desvantagens",
+              type: "multi",
+              prompt:
+                "Selecionem as 2 desvantagens de Inteligência Artificial.",
+              options: [
+                {
+                  k: "A",
+                  t: "Resume grandes quantidades de informação em pouco tempo.",
+                },
+                {
+                  k: "B",
+                  t: "Está disponível a qualquer hora para apoiar tarefas.",
+                },
+                {
+                  k: "C",
+                  t: "Pode apresentar informação falsa com um ar convincente.",
+                },
+                {
+                  k: "D",
+                  t: "Levanta questões sobre privacidade e sobre a utilização dos dados.",
+                },
+                {
+                  k: "E",
+                  t: "Pode ser usada em telemóveis, computadores e outros equipamentos.",
+                },
+                {
+                  k: "F",
+                  t: "Usa modelos treinados com grandes quantidades de texto.",
+                },
+              ],
+              answer: ["C", "D"],
+            },
+          ],
+          hint: "A IA ajuda bastante, mas também erra. Nas situações, pensem em tarefas que um assistente digital realiza. Nas desvantagens, pensem em informação incorreta e em dados pessoais.",
+        },
+        {
+          id: 3,
+          title: "A Imagem que Não Estava Lá",
+          tech: "Realidade Aumentada (RA)",
+          story:
+            "Registo de vigilância: uma aplicação do laboratório mostra informação digital sobre o mundo real através da câmara do telemóvel. Ao apontar para uma cadeira, surge um modelo 3D de um produto; ao apontar para um monumento, surgem factos históricos. A realidade aumentada não substitui o mundo real: acrescenta-lhe objetos virtuais. O módulo está protegido por um código que só se desbloqueia quando a equipa identificar as características da realidade aumentada, as situações em que está presente e as suas vantagens.",
+          mission:
+            "Concluam as três etapas: características, situações do dia-a-dia e vantagens e desvantagens.",
+          stages: [
+            {
+              label: "Características",
+              type: "multi",
+              prompt:
+                "Selecionem 4 características verdadeiras de Realidade Aumentada.",
+              options: [
+                { k: "A", t: "Mantém-se centrada no mundo real." },
+                { k: "B", t: "Introduz objetos virtuais no mundo real." },
+                {
+                  k: "C",
+                  t: "Substitui completamente o ambiente real por um mundo digital.",
+                },
+                {
+                  k: "D",
+                  t: "Permite interagir com objetos virtuais através de um dispositivo.",
+                },
+                { k: "E", t: "Só funciona com óculos de Realidade Virtual." },
+                {
+                  k: "F",
+                  t: "Normalmente usa a câmara de um telemóvel ou de óculos.",
+                },
+              ],
+              answer: ["A", "B", "D", "F"],
+            },
+            {
+              label: "Situações do dia-a-dia",
+              type: "multi",
+              prompt:
+                "Selecionem 2 situações do dia-a-dia em que Realidade Aumentada está presente.",
+              options: [
+                {
+                  k: "A",
+                  t: "Experimentar óculos de sol virtualmente através da câmara do telemóvel.",
+                },
+                { k: "B", t: "Ver um filme gravado numa sala de cinema." },
+                {
+                  k: "C",
+                  t: "Um mecânico vê instruções sobrepostas ao motor através de óculos.",
+                },
+                {
+                  k: "D",
+                  t: "Jogar um jogo totalmente digital com óculos de Realidade Virtual.",
+                },
+              ],
+              answer: ["A", "C"],
+            },
+            {
+              label: "Vantagens",
+              type: "multi",
+              prompt: "Selecionem as 2 vantagens de Realidade Aumentada.",
+              options: [
+                {
+                  k: "A",
+                  t: "Ajuda a visualizar um produto antes de o comprar.",
+                },
+                {
+                  k: "B",
+                  t: "Dá apoio visual em tarefas técnicas, como a manutenção.",
+                },
+                {
+                  k: "C",
+                  t: "Pode distrair o utilizador do que se passa à sua volta.",
+                },
+                {
+                  k: "D",
+                  t: "Exige um dispositivo com câmara e ecrã, que nem todos têm.",
+                },
+                {
+                  k: "E",
+                  t: "Mostra objetos virtuais sobre uma imagem captada pela câmara.",
+                },
+                {
+                  k: "F",
+                  t: "Pode ser usada em áreas como a educação, o comércio ou os jogos.",
+                },
+              ],
+              answer: ["A", "B"],
+            },
+          ],
+          hint: "Na RA, o mundo real continua visível. Nas desvantagens, pensem em distração e em depender de um equipamento específico.",
+        },
+        {
+          id: 4,
+          title: "A Fuga do Mundo Virtual",
+          tech: "Realidade Virtual (RV)",
+          story:
+            "Registo da estação espacial: os técnicos testavam uma simulação de treino em realidade virtual. Ao colocar os óculos, o utilizador entra num ambiente 3D que lhe dá a sensação de estar presente noutro lugar. Pode manipular objetos, e o sistema adapta a experiência aos seus movimentos. Uma falha bloqueou o módulo. Antes de a simulação ser perdida, reconstruam o que se sabe sobre a realidade virtual: as suas características, onde está presente e os riscos que traz.",
+          mission:
+            "Concluam as três etapas: características, situações do dia-a-dia e desvantagens.",
+          stages: [
+            {
+              label: "Características",
+              type: "multi",
+              prompt:
+                "Selecionem 4 características verdadeiras de Realidade Virtual.",
+              options: [
+                { k: "A", t: "Cria um ambiente digital imersivo." },
+                { k: "B", t: "Usa gráficos 3D ou imagens de 360°." },
+                {
+                  k: "C",
+                  t: "Dá a sensação de presença num ambiente virtual.",
+                },
+                {
+                  k: "D",
+                  t: "Permite manipular objetos no ambiente simulado.",
+                },
+                {
+                  k: "E",
+                  t: "Mostra sempre o mundo real com objetos digitais por cima.",
+                },
+                { k: "F", t: "É o mesmo que a Internet das Coisas." },
+              ],
+              answer: ["A", "B", "C", "D"],
+            },
+            {
+              label: "Situações do dia-a-dia",
+              type: "multi",
+              prompt:
+                "Selecionem 2 situações do dia-a-dia em que Realidade Virtual está presente.",
+              options: [
+                {
+                  k: "A",
+                  t: "Treinar situações perigosas ou caras, como uma simulação de voo.",
+                },
+                { k: "B", t: "Visitar um museu a partir de casa com óculos." },
+                {
+                  k: "C",
+                  t: "Ajustar a luz de casa através de uma aplicação.",
+                },
+                {
+                  k: "D",
+                  t: "Receber sugestões de música com base no histórico.",
+                },
+              ],
+              answer: ["A", "B"],
+            },
+            {
+              label: "Desvantagens",
+              type: "multi",
+              prompt: "Selecionem as 2 desvantagens de Realidade Virtual.",
+              options: [
+                {
+                  k: "A",
+                  t: "Permite treinar em situações perigosas, sem risco real.",
+                },
+                {
+                  k: "B",
+                  t: "Permite visitar lugares distantes sem sair do sítio.",
+                },
+                {
+                  k: "C",
+                  t: "O uso prolongado pode causar desconforto ou náusea.",
+                },
+                {
+                  k: "D",
+                  t: "O utilizador fica desligado do que o rodeia durante a utilização.",
+                },
+                { k: "E", t: "Utiliza óculos ou ecrãs que cobrem os olhos." },
+                {
+                  k: "F",
+                  t: "Cria objetos 3D que o utilizador consegue ver de vários ângulos.",
+                },
+              ],
+              answer: ["C", "D"],
+            },
+          ],
+          hint: "Na RV o utilizador fica dentro de um mundo digital. Nas vantagens, pensem em treino seguro e em viagens virtuais. Nas desvantagens, pensem no corpo e no isolamento.",
+        },
+        {
+          id: 5,
+          title: "A Rede Silenciosa",
+          tech: "Internet das Coisas (IoT)",
+          story:
+            "Registo de rede: a Internet das Coisas liga objetos, sensores e outros equipamentos que normalmente não são computadores, para que recolham dados, comuniquem entre si e possam ser controlados à distância. Uma falha deixou vários dispositivos da rede FUTURO sem enviar informação. Antes de a rede voltar a funcionar, a equipa tem de identificar as características desta tecnologia, as situações do dia-a-dia em que está presente e as suas vantagens.",
+          mission:
+            "Concluam as três etapas: características, situações do dia-a-dia e vantagens e desvantagens.",
+          stages: [
+            {
+              label: "Características",
+              type: "multi",
+              prompt:
+                "Selecionem 4 características verdadeiras de Internet das Coisas.",
+              options: [
+                { k: "A", t: "Liga objetos do quotidiano à Internet." },
+                { k: "B", t: "Usa sensores para recolher dados." },
+                {
+                  k: "C",
+                  t: "Permite que os dispositivos comuniquem entre si.",
+                },
+                { k: "D", t: "Permite controlar dispositivos à distância." },
+                { k: "E", t: "Existe apenas em computadores e telemóveis." },
+                { k: "F", t: "Exige que o utilizador use óculos especiais." },
+              ],
+              answer: ["A", "B", "C", "D"],
+            },
+            {
+              label: "Situações do dia-a-dia",
+              type: "multi",
+              prompt:
+                "Selecionem 2 situações do dia-a-dia em que a Internet das Coisas está presente.",
+              options: [
+                {
+                  k: "A",
+                  t: "Um termóstato que se ajusta sozinho e pode ser controlado pelo telemóvel.",
+                },
+                {
+                  k: "B",
+                  t: "Uma pulseira que regista passos e envia dados para uma aplicação.",
+                },
+                {
+                  k: "C",
+                  t: "Uma calculadora básica que funciona sem qualquer ligação.",
+                },
+                { k: "D", t: "Um livro de papel sem componentes digitais." },
+              ],
+              answer: ["A", "B"],
+            },
+            {
+              label: "Vantagens",
+              type: "multi",
+              prompt: "Selecionem as 2 vantagens da Internet das Coisas.",
+              options: [
+                {
+                  k: "A",
+                  t: "Permite poupar energia e água ao ajustar o consumo automaticamente.",
+                },
+                {
+                  k: "B",
+                  t: "Permite controlar a casa ou a rega à distância.",
+                },
+                {
+                  k: "C",
+                  t: "Dispositivos mal protegidos podem ser alvo de ataques informáticos.",
+                },
+                {
+                  k: "D",
+                  t: "Recolhem muitos dados pessoais, o que levanta questões de privacidade.",
+                },
+                {
+                  k: "E",
+                  t: "Os dispositivos usam sensores e ligação sem fios.",
+                },
+                { k: "F", t: "Podem ser de uso doméstico ou industrial." },
+              ],
+              answer: ["A", "B"],
+            },
+          ],
+          hint: "Na IoT, os objetos ligam-se à Internet e trocam dados. Nas desvantagens, pensem em segurança e em dados pessoais.",
+        },
+        {
+          id: 6,
+          title: "A Cidade do Futuro",
+          tech: "Smart Cities (Cidades Inteligentes)",
+          story:
+            "Registo do painel de gestão urbana da cidade FUTURO: os sensores de trânsito, de iluminação e de resíduos continuam a enviar dados, mas o sistema que os organiza foi bloqueado. A cidade quer usar a tecnologia para melhorar a qualidade de vida dos cidadãos, e os técnicos precisam de perceber o que torna uma cidade inteligente, onde essa tecnologia está presente e o que traz de bom e de mau. Antes de reativarem o painel, identifiquem as características, as situações do dia-a-dia e as desvantagens das Smart Cities.",
+          mission:
+            "Concluam as três etapas: características, situações do dia-a-dia e desvantagens.",
+          stages: [
+            {
+              label: "Características",
+              type: "multi",
+              prompt:
+                "Selecionem 4 características verdadeiras de uma Smart City.",
+              options: [
+                {
+                  k: "A",
+                  t: "Usa tecnologias de informação e comunicação para gerir a cidade.",
+                },
+                {
+                  k: "B",
+                  t: "Procura melhorar a qualidade de vida dos cidadãos.",
+                },
+                {
+                  k: "C",
+                  t: "Usa dados, como os recolhidos por sensores, para gerir serviços públicos.",
+                },
+                {
+                  k: "D",
+                  t: "Procura ser eficiente, sustentável e inclusiva.",
+                },
+                {
+                  k: "E",
+                  t: "Substitui todos os serviços públicos por aplicações digitais.",
+                },
+                { k: "F", t: "Recolhe dados dos cidadãos sem os informar." },
+              ],
+              answer: ["A", "B", "C", "D"],
+            },
+            {
+              label: "Situações do dia-a-dia",
+              type: "multi",
+              prompt:
+                "Selecionem 2 situações do dia-a-dia em que uma Smart City está presente.",
+              options: [
+                {
+                  k: "A",
+                  t: "Semáforos que ajustam o tempo de verde conforme o trânsito.",
+                },
+                {
+                  k: "B",
+                  t: "Sensores que indicam, numa aplicação, os lugares de estacionamento livres.",
+                },
+                { k: "C", t: "Um cartão de fidelidade de uma loja." },
+                { k: "D", t: "Um jogo de tabuleiro." },
+              ],
+              answer: ["A", "B"],
+            },
+            {
+              label: "Desvantagens",
+              type: "multi",
+              prompt: "Selecionem as 2 desvantagens de uma Smart City.",
+              options: [
+                { k: "A", t: "Reduz congestionamentos e tempos de espera." },
+                {
+                  k: "B",
+                  t: "Permite gerir melhor a recolha de resíduos e a energia.",
+                },
+                {
+                  k: "C",
+                  t: "Pode excluir quem não tem acesso à Internet ou não sabe usar as aplicações.",
+                },
+                {
+                  k: "D",
+                  t: "Recolhe muitos dados sobre a vida das pessoas, com risco para a privacidade.",
+                },
+                {
+                  k: "E",
+                  t: "Usa sensores e sistemas de informação ligados em rede.",
+                },
+                {
+                  k: "F",
+                  t: "Pode ser aplicada em cidades de diferentes dimensões.",
+                },
+              ],
+              answer: ["C", "D"],
+            },
+          ],
+          hint: "Uma Smart City usa dados para melhorar a vida de todos. Uma proposta que deixa alguém de fora não é inclusiva. Nas desvantagens, pensem em exclusão e em privacidade.",
+        },
+      ]
+
+      /* ===== EQUIPAS ===== */
+      // Número da equipa vem do link: ...index.html?equipa=3 (sem ?equipa, usa a equipa 1)
+      const TEAM_NO = Math.min(
+        Math.max(parseInt(new URLSearchParams(location.search).get("equipa"), 10) || 1, 1),
+        CONFIG.TEAM_WORDS.length,
+      )
+
+      /* ===== ESTADO ===== */
+      let S
+      function freshState() {
+        const sel = {}
+        DOSSIERS.forEach((d) => {
+          sel[d.id] = d.stages.map((s) => (s.type === "multi" ? new Set() : {}))
+        })
+        return {
+          team: "",
+          teamNo: 0,
+          word: "",
+          order: [],
+          remaining: CONFIG.START_MINUTES * 60,
+          penalties: 0,
+          ended: false,
+          solved: new Set(),
+          hinted: {},
+          sel: sel,
+          current: null,
+          timer: null,
+        }
+      }
+      S = freshState()
+
+      const $ = (id) => document.getElementById(id)
+      const fmt = (s) => {
+        const neg = s < 0
+        s = Math.abs(s)
+        const m = Math.floor(s / 60),
+          r = s % 60
+        return (
+          (neg ? "+" : "") +
+          String(m).padStart(2, "0") +
+          ":" +
+          String(r).padStart(2, "0")
+        )
+      }
+
+      function showScreen(id) {
+        ;["intro", "game", "final"].forEach((s) =>
+          $(s).classList.toggle("hidden", s !== id),
+        )
+      }
+      function toast(msg) {
+        const t = $("toast")
+        t.textContent = msg
+        t.classList.add("show")
+        clearTimeout(t._h)
+        t._h = setTimeout(() => t.classList.remove("show"), 2300)
+      }
+
+      /* ===== INÍCIO / TEMPO ===== */
+      $("startBtn").addEventListener("click", () => {
+        S = freshState()
+        S.teamNo = TEAM_NO
+        S.team = $("team").value.trim() || "Equipa " + TEAM_NO
+        S.word = CONFIG.TEAM_WORDS[TEAM_NO - 1]
+        S.order = CONFIG.TEAM_ORDERS[TEAM_NO - 1]
+        $("teamName").textContent = S.team
+        showScreen("game")
+        renderCards()
+        updateHUD()
+        clearInterval(S.timer)
+        S.timer = setInterval(tick, 1000)
+      })
+
+      function tick() {
+        if (S.ended) return
+        S.remaining--
+        updateHUD()
+        if (S.remaining % 30 === 0) saveProgress()
+      }
+
+      function updateHUD() {
+        const c = $("clock")
+        c.textContent = fmt(S.remaining)
+        c.classList.toggle("low", S.remaining < 300)
+        $("wordView").textContent = [...S.solved].map((id) => letterFor(id)).concat(Array(6 - S.solved.size).fill("_")).join(" ")
+        $("penCount").textContent = S.penalties + " min"
+        $("bar").style.width = (S.solved.size / 6) * 100 + "%"
+      }
+
+      $("resetBtn").addEventListener("click", () => resetAll())
+
+      function resetAll() {
+        clearInterval(S.timer)
+        closeModal(true)
+        S = freshState()
+        $("team").value = ""
+        showScreen("intro")
+      }
+
+      /* ===== SEQUÊNCIA ===== */
+      function isUnlocked(id) {
+        const p = S.order.indexOf(id)
+        return p === 0 || S.solved.has(S.order[p - 1])
+      }
+      // Ordem das letras por equipa: as letras não chegam na ordem em que aparecem na palavra
+      function letterPerm() {
+        const arr = [0, 1, 2, 3, 4, 5]
+        let seed = S.teamNo * 7919 + 11
+        const rnd = () => {
+          seed = (seed * 16807) % 2147483647
+          return seed
+        }
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = rnd() % (i + 1)
+          const t = arr[i]; arr[i] = arr[j]; arr[j] = t
+        }
+        if (arr.every((v, i) => v === i)) arr.push(arr.shift())
+        return arr
+      }
+      function letterFor(id) {
+        return S.word[letterPerm()[S.order.indexOf(id)]]
+      }
+
+      /* ===== CARTÕES ===== */
+      function renderCards() {
+        $("cards").innerHTML = S.order
+          .map((id) => {
+            const d = DOSSIERS[id - 1]
+            const solved = S.solved.has(d.id)
+            const unlocked = isUnlocked(d.id)
+            return `<button class="card ${solved ? "solved" : ""} ${unlocked ? "" : "locked"}" ${unlocked ? "" : "disabled"} onclick="openDossier(${d.id})">
+      <span class="num">📁 DOSSIER ${d.id}</span>
+      <h4>${d.title}</h4>
+      <span class="tech">${d.tech}</span>
+      <span class="status">${solved ? "Resolvido" : unlocked ? "Por resolver" : "🔒 Bloqueado"}</span>
+      ${solved ? `<span class="frag">Letra recebida: ${letterFor(d.id)}</span>` : ""}
+    </button>`
+          })
+          .join("")
+      }
+
+      /* ===== MODAL ===== */
+      function openDossier(id) {
+        if (S.ended) return
+        if (!isUnlocked(id)) {
+          toast("Resolvam o dossier anterior para desbloquear este")
+          return
+        }
+        S.current = id
+        renderModal()
+        $("overlay").classList.remove("hidden")
+      }
+
+      function closeModal(silent) {
+        $("overlay").classList.add("hidden")
+        S.current = null
+        if (!silent && !S.ended && S.solved.size === 6) finish()
+      }
+
+      $("overlay").addEventListener("click", (e) => {
+        if (e.target.id === "overlay") closeModal()
+      })
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && S.current) closeModal()
+      })
+
+      // Opções baralhadas por equipa, dossier e etapa: a letra mostrada muda, a resposta mantém-se
+      function shuffledOptions(d, si) {
+        const arr = d.stages[si].options.map((o) => ({ ...o }))
+        let seed = S.teamNo * 997 + d.id * 131 + si * 17 + 3
+        const rnd = () => {
+          seed = (seed * 16807) % 2147483647
+          return seed
+        }
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = rnd() % (i + 1)
+          const t = arr[i]; arr[i] = arr[j]; arr[j] = t
+        }
+        return arr.map((o, i) => ({ ...o, d: String.fromCharCode(65 + i) }))
+      }
+
+      function stageHTML(d, si) {
+        const st = d.stages[si]
+        const sel = S.sel[d.id][si]
+        let b = `<div class="stage"><div class="stage-h">ETAPA ${si + 1} · ${st.label.toUpperCase()}</div><p class="note">${st.prompt}${st.type === "class" ? " Usem «Nenhuma» para as afirmações que não são vantagem nem desvantagem." : ""}</p>`
+        if (st.type === "multi") {
+          b += shuffledOptions(d, si)
+            .map(
+              (o) =>
+                `<button class="opt ${sel.has(o.k) ? "on" : ""}" onclick="toggleOpt(${d.id},${si},'${o.k}')"><span class="key">${o.d}</span><span>${o.t}</span></button>`,
+            )
+            .join("")
+        } else {
+          b +=
+            `<table class="ra">` +
+            st.items
+              .map((it) => {
+                const v = sel[it.k]
+                return `<tr><td class="sit"><b>${it.k}.</b> ${it.t}</td><td><div class="tg">
+        <button class="${v === "V" ? "on-ra" : ""}" onclick="setCls(${d.id},${si},'${it.k}','V')">Vantagem</button>
+        <button class="${v === "D" ? "on-no" : ""}" onclick="setCls(${d.id},${si},'${it.k}','D')">Desvantagem</button>
+        <button class="${v === "N" ? "on-n" : ""}" onclick="setCls(${d.id},${si},'${it.k}','N')">Nenhuma</button>
+      </div></td></tr>`
+              })
+              .join("") +
+            `</table>`
+        }
+        return b + `</div>`
+      }
+
+      function renderModal() {
+        const id = S.current
+        if (!id) return
+        const d = DOSSIERS[id - 1]
+        let inner
+
+        if (S.solved.has(id)) {
+          inner = `<div class="success">
+      <div class="kicker">Dossier resolvido</div>
+      <div class="big">${letterFor(id)}</div>
+      <p>Letra recebida para a palavra da equipa. Guardem-na.</p>
+      <button class="btn primary" onclick="closeModal()">Continuar</button>
+    </div>`
+        } else {
+          const hinted = !!S.hinted[id]
+          inner = `
+      <h2>${d.title}</h2>
+      <div class="tech">${d.tech}</div>
+      <p class="story">${d.story}</p>
+      <div class="mission"><b>🚨 MISSÃO:</b> ${d.mission}</div>
+      ${d.stages.map((_, si) => stageHTML(d, si)).join("")}
+      <div id="hintBox">${hinted ? `<div class="hint"><b>Pista:</b> ${d.hint}</div>` : ""}</div>
+      <div class="feedback" id="fb"></div>
+      <div class="actions-row">
+        <div><button class="btn warn" ${hinted ? "disabled" : ""} onclick="useHint(${id})">Pedir pista (−1 min)</button></div>
+        <div><button class="btn primary" onclick="validate(${id})">Validar dossier</button></div>
+      </div>`
+        }
+        $("modal").innerHTML =
+          `<button class="close-x" onclick="closeModal()" aria-label="Fechar">×</button>` +
+          inner
+      }
+
+      /* ===== INTERAÇÕES ===== */
+      function toggleOpt(id, si, k) {
+        const s = S.sel[id][si]
+        s.has(k) ? s.delete(k) : s.add(k)
+        renderModal()
+      }
+      function setCls(id, si, k, v) {
+        S.sel[id][si][k] = v
+        renderModal()
+      }
+
+      function useHint(id) {
+        if (S.hinted[id] || S.solved.has(id) || S.ended) return
+        S.hinted[id] = true
+        S.penalties++
+        S.remaining -= CONFIG.PENALTY_SECONDS
+        updateHUD()
+        toast("Pista desbloqueada · −1 minuto")
+        saveProgress()
+        renderModal()
+      }
+
+      function checkStage(st, sel) {
+        if (st.type === "multi") {
+          return (
+            sel.size === st.answer.length && st.answer.every((a) => sel.has(a))
+          )
+        }
+        return Object.keys(st.answer).every((k) => sel[k] === st.answer[k])
+      }
+
+      function validate(id) {
+        if (S.ended) return
+        const d = DOSSIERS[id - 1]
+        const wrong = []
+        d.stages.forEach((st, si) => {
+          if (!checkStage(st, S.sel[id][si])) wrong.push(si + 1)
+        })
+        if (wrong.length === 0) {
+          S.solved.add(id)
+          updateHUD()
+          renderCards()
+          renderModal()
+          toast("Dossier " + id + " resolvido")
+          saveProgress()
+        } else {
+          const fb = $("fb")
+          if (fb) {
+            fb.textContent =
+              "Ainda não está certo. Revejam a(s) etapa(s): " +
+              wrong.join(", ") +
+              "."
+            fb.className = "feedback bad"
+          }
+          const m = $("modal")
+          m.classList.remove("shake")
+          void m.offsetWidth
+          m.classList.add("shake")
+        }
+      }
+
+      /* ===== SERVIDOR (Google Apps Script) ===== */
+      function progressPayload() {
+        return {
+          solved: [...S.solved],
+          hinted: Object.keys(S.hinted).map(Number),
+          penalties: S.penalties,
+          keyHints: S.keyHints || 0,
+          remaining: S.remaining,
+        }
+      }
+      // Versão simples: sem ligação à folha de cálculo (o progresso fica só neste ecrã)
+      function saveProgress() {}
+      function finishProgress() {}
+
+      /* ===== FIM ===== */
+      function finish() {
+        if (S.ended || S.finishing) return
+        S.finishing = true
+        $("keyInput").value = ""
+        $("keyFb").textContent = ""
+        renderScrambled()
+        $("finalPrompt").classList.remove("hidden")
+        $("finalSuccess").classList.add("hidden")
+        showScreen("final")
+        $("keyInput").focus()
+      }
+
+      // Letras da palavra desordenadas de forma fixa para cada equipa (não mudam ao atualizar a página)
+      function scrambledWord() {
+        const arr = S.word.split("")
+        let seed = S.teamNo * 9973 + 1
+        const rnd = () => {
+          seed = (seed * 16807) % 2147483647
+          return seed
+        }
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = rnd() % (i + 1)
+          const t = arr[i]; arr[i] = arr[j]; arr[j] = t
+        }
+        if (arr.join("") === S.word) arr.push(arr.shift())
+        return arr
+      }
+
+      function renderScrambled() {
+        const n = S.keyHints || 0
+        const len = S.word.length
+        $("scrambled").innerHTML = scrambledWord().map((c) => `<span class="tile">${c}</span>`).join("")
+        let txt = ""
+        if (n >= 1) txt = "Descrição: " + CONFIG.TEAM_WORD_HINTS[S.teamNo - 1]
+        if (n >= 2) {
+          const revealed = S.word.split("").map((c, i) => (i < n - 1 ? c : "_")).join(" ")
+          txt += "\nPosições reveladas: " + revealed
+        }
+        $("keyHint").textContent = txt
+        $("keyHintBtn").textContent = n === 0 ? "Pedir pista (sem penalização)" : "Revelar mais uma letra (−1 min)"
+        $("keyHintBtn").disabled = n >= len
+      }
+
+      // 1.ª pista: descrição, sem penalização. Pistas seguintes: revelam uma letra, com −1 minuto cada
+      function useKeyHint() {
+        if (S.ended) return
+        const n = S.keyHints || 0
+        if (n === 0) {
+          S.keyHints = 1
+        } else if (n < S.word.length) {
+          S.keyHints = n + 1
+          S.penalties++
+          S.remaining -= CONFIG.PENALTY_SECONDS
+          updateHUD()
+          toast("Letra revelada · −1 minuto")
+          saveProgress()
+        }
+        renderScrambled()
+      }
+
+      function norm(s) {
+        return s
+          .normalize("NFD")
+          .replace(/[̀-ͯ]/g, "")
+          .toUpperCase()
+          .replace(/\s+/g, "")
+      }
+
+      function checkKey() {
+        if (S.ended) return
+        if (norm($("keyInput").value) === norm(S.word)) {
+          S.ended = true
+          clearInterval(S.timer)
+          finishProgress()
+          $("finalKicker").textContent = "Sistema restaurado"
+          $("finalTitle").textContent = "FUTURO ONLINE"
+          $("finalPrompt").classList.add("hidden")
+          $("finalSuccess").classList.remove("hidden")
+          $("finalSuccess").innerHTML =
+            `<p>Palavra-chave aceite. Sistema FUTURO restaurado.</p><div class="big" style="font-family:Orbitron,sans-serif;font-size:34px;color:var(--ok)">${S.word}</div><p>Tempo final: ${fmt(S.remaining)} · Penalizações: ${S.penalties} min</p>`
+        } else {
+          $("keyFb").textContent =
+            "Palavra-chave incorreta. Revejam as letras recebidas."
+          const p = document.querySelector("#final .end")
+          p.classList.remove("shake")
+          void p.offsetWidth
+          p.classList.add("shake")
+        }
+      }
+    </script>
+  </body>
+</html>
