@@ -700,7 +700,7 @@
               das tecnologias emergentes estudadas na aula.
             </p>
             <p>
-              Para restaurar o sistema, terão de resolver os seis dossiers e
+              Para restaurar o sistema, terão de resolver os seis desafios e
               recolher os fragmentos da chave de recuperação.
             </p>
           </div>
@@ -709,18 +709,17 @@
             <ul>
               <li>Trabalham em equipa (máximo: 4 elementos).</li>
               <li>
-                Cada dossier corresponde a uma tecnologia e tem três etapas.
+                Cada desafio corresponde a uma tecnologia e tem três etapas.
               </li>
               <li>
-                Só avançam para o dossier seguinte depois de resolver o
+                Só avançam para o desafio seguinte depois de resolver o
                 anterior.
               </li>
               <li>
-                Podem pedir uma pista, mas cada pista tem uma penalização de
-                <b>1 minuto</b>.
+                Podem pedir pistas, sem penalização de tempo.
               </li>
               <li>
-                Cada dossier resolvido dá uma letra da palavra da equipa. No
+                Cada desafio resolvido dá uma letra da palavra da equipa. No
                 final, as seis letras formam a chave que restaura o sistema
                 FUTURO.
               </li>
@@ -759,24 +758,23 @@
       <section id="game" class="hidden">
         <div class="hud">
           <div class="team">Equipa<br /><b id="teamName">—</b></div>
-          <div class="clock" id="clock">50:00</div>
+          <div class="clock" id="clock">40:00</div>
           <div class="stat">Letras<b id="wordView">_ _ _ _ _ _</b></div>
-          <div class="stat">Penalizações<b id="penCount">0 min</b></div>
-          <div class="actions">
+                    <div class="actions">
             <button class="btn ghost" id="resetBtn">Reiniciar</button>
           </div>
         </div>
         <div class="progress"><span id="bar"></span></div>
         <div class="cards" id="cards"></div>
         <p class="foot">
-          Cada dossier tem três etapas. Cliquem num dossier para o abrir.
+          Cada desafio tem três etapas. Cliquem num desafio para o abrir.
         </p>
       </section>
 
       <section id="final" class="hidden">
         <div class="end good panel">
           <div class="kicker" id="finalKicker">
-            Todos os dossiers resolvidos
+            Todos os desafios resolvidos
           </div>
           <h1 class="display" id="finalTitle">SISTEMA BLOQUEADO</h1>
           <div id="finalPrompt">
@@ -820,8 +818,8 @@
     <script>
       /* ===== CONFIGURAÇÃO (editar antes da sessão) ===== */
       const CONFIG = {
-        MAX_TEAMS: 11,
-        // Uma palavra de 6 letras por equipa (equipa 1 usa a 1.ª, etc.). Mantenham pelo menos MAX_TEAMS palavras.
+        MAX_TEAMS: 7,
+        // Uma palavra de 6 letras por equipa (equipa 1 usa a 1.ª, etc.). Mantenham exatamente MAX_TEAMS palavras.
         TEAM_WORDS: [
           "SENSOR",
           "CÓDIGO",
@@ -830,10 +828,6 @@
           "CIDADE",
           "MODELO",
           "ÓCULOS",
-          "CÂMARA",
-          "FUTURO",
-          "TREINO",
-          "TAREFA",
         ],
         // Descrição simples de cada palavra (mesma ordem de TEAM_WORDS). É a pista gratuita do ecrã final.
         TEAM_WORD_HINTS: [
@@ -844,12 +838,8 @@
           "Local com muitos edifícios, serviços e habitantes, onde se aplicam as Smart Cities.",
           "Representação simplificada da realidade, usada para prever ou explicar algo.",
           "Equipamento usado na cabeça para mostrar imagens em realidade virtual ou aumentada.",
-          "Equipamento que capta imagens, presente em telemóveis e em muitos dispositivos.",
-          "O tempo que ainda vai acontecer, para onde apontam as tecnologias emergentes.",
-          "Processo de ensinar um sistema com exemplos para que aprenda a identificar padrões.",
-          "Trabalho ou missão que um sistema ou uma pessoa tem de realizar.",
         ],
-        // Ordem dos dossiers por equipa (cada lista tem os números 1 a 6, sem repetir). Mantenham pelo menos MAX_TEAMS ordens.
+        // Ordem dos desafios por equipa (cada lista tem os números 1 a 6, sem repetir). Mantenham exatamente MAX_TEAMS ordens; as primeiras 6 começam em desafios diferentes.
         TEAM_ORDERS: [
           [1, 2, 3, 4, 5, 6],
           [6, 5, 4, 3, 2, 1],
@@ -858,17 +848,13 @@
           [5, 3, 1, 6, 4, 2],
           [4, 6, 2, 5, 1, 3],
           [1, 4, 2, 6, 5, 3],
-          [6, 2, 5, 1, 3, 4],
-          [2, 5, 4, 3, 6, 1],
-          [3, 6, 1, 4, 2, 5],
-          [5, 1, 6, 3, 4, 2],
         ],
-        PENALTY_SECONDS: 60,
-        START_MINUTES: 50,
+        PENALTY_SECONDS: 0,
+        START_MINUTES: 40,
       }
 
       /* ===== DOSSIERS =====
-   Cada dossier tem 3 etapas:
+   Cada desafio tem 3 etapas:
    - multi: selecionar as opções corretas (answer = lista de chaves)
    - class: classificar cada item como Vantagem (V) ou Desvantagem (D) (answer = mapa chave -> V/D)
 */
@@ -878,9 +864,9 @@
           title: "O Padrão Oculto",
           tech: "Machine Learning",
           story:
-            "Relatório da equipa financeira, 03:12: o sistema de deteção de fraude da rede FUTURO assinalou centenas de transações suspeitas numa só noite. Ninguém escreveu uma regra para cada caso. O sistema foi treinado com milhares de transações antigas, já classificadas, e aprendeu a identificar padrões a partir delas. Antes de recuperarem o módulo, precisam de perceber como é que um sistema destes aprende.",
+            "Registo da equipa financeira, 03:12: o sistema de deteção de fraude da rede FUTURO assinalou centenas de transações suspeitas numa só noite. Ninguém escreveu uma regra para cada caso: o sistema foi treinado com milhares de transações antigas, já classificadas, e aprendeu a identificar padrões a partir delas. Para recuperar o módulo, a equipa tem de identificar as características, as situações do dia-a-dia e as vantagens de Machine Learning.",
           mission:
-            "Concluam as três etapas: características, situações do dia-a-dia e vantagens e desvantagens.",
+            "Concluam as três etapas: características, situações do dia-a-dia e vantagens.",
           stages: [
             {
               label: "Características",
@@ -954,21 +940,21 @@
                 },
                 {
                   k: "E",
-                  t: "Tem vários algoritmos diferentes, cada um com a sua forma de aprender.",
+                  t: "Permite visitar lugares distantes sem sair do sítio.",
                 },
-                { k: "F", t: "É um dos ramos da Inteligência Artificial." },
+                { k: "F", t: "O uso prolongado pode causar desconforto ou náusea." },
               ],
               answer: ["A", "B"],
             },
           ],
-          hint: "A tecnologia ML aprende com exemplos, por isso depende dos dados. Desconfiem de afirmações com 'sempre' ou 'apenas'. Nas desvantagens, pensem em erros, preconceitos ou dificuldade em explicar as decisões.",
+          hint: "A tecnologia ML aprende com exemplos, por isso depende dos dados. Desconfiem de afirmações com 'sempre' ou 'apenas'. Nas vantagens, pensem na rapidez e na deteção de padrões.",
         },
         {
           id: 2,
           title: "A Inteligência por Detrás do Ecrã",
           tech: "Inteligência Artificial",
           story:
-            'Último registo do assistente digital da rede FUTURO: "Fui desligado porque ninguém consegue distinguir o que eu realmente faço do que se diz sobre mim." O assistente consegue responder a perguntas, resumir textos e ajudar em tarefas. A Inteligência Artificial executa funções consideradas inteligentes e pode reconhecer padrões e apoiar decisões, mas também comete erros. O servidor só será reativado quando a equipa separar os factos das ideias erradas e identificar os riscos da IA.',
+            "Registo do assistente digital da rede FUTURO, último envio: «Fui desligado porque ninguém consegue distinguir o que eu realmente faço do que se diz sobre mim.» A Inteligência Artificial consegue responder a perguntas, resumir textos e apoiar decisões, mas também comete erros. Para recuperar o módulo, a equipa tem de identificar as características, as situações do dia-a-dia e as desvantagens da Inteligência Artificial.",
           mission:
             "Concluam as três etapas: características, situações do dia-a-dia e desvantagens.",
           stages: [
@@ -1048,11 +1034,11 @@
                 },
                 {
                   k: "E",
-                  t: "Pode ser usada em telemóveis, computadores e outros equipamentos.",
+                  t: "Permite poupar energia e água ao ajustar o consumo automaticamente.",
                 },
                 {
                   k: "F",
-                  t: "Usa modelos treinados com grandes quantidades de texto.",
+                  t: "Dispositivos mal protegidos podem ser alvo de ataques informáticos.",
                 },
               ],
               answer: ["C", "D"],
@@ -1065,9 +1051,9 @@
           title: "A Imagem que Não Estava Lá",
           tech: "Realidade Aumentada (RA)",
           story:
-            "Registo de vigilância: uma aplicação do laboratório mostra informação digital sobre o mundo real através da câmara do telemóvel. Ao apontar para uma cadeira, surge um modelo 3D de um produto; ao apontar para um monumento, surgem factos históricos. A realidade aumentada não substitui o mundo real: acrescenta-lhe objetos virtuais. O módulo está protegido por um código que só se desbloqueia quando a equipa identificar as características da realidade aumentada, as situações em que está presente e as suas vantagens.",
+            "Registo do laboratório: uma aplicação mostra informação digital sobre o mundo real através da câmara do telemóvel. Ao apontar para uma cadeira surge um modelo 3D; ao apontar para um monumento surgem factos históricos. A realidade aumentada não substitui o mundo real: acrescenta-lhe objetos virtuais. Para recuperar o módulo, a equipa tem de identificar as características, as situações do dia-a-dia e as vantagens da Realidade Aumentada.",
           mission:
-            "Concluam as três etapas: características, situações do dia-a-dia e vantagens e desvantagens.",
+            "Concluam as três etapas: características, situações do dia-a-dia e vantagens.",
           stages: [
             {
               label: "Características",
@@ -1138,24 +1124,24 @@
                 },
                 {
                   k: "E",
-                  t: "Mostra objetos virtuais sobre uma imagem captada pela câmara.",
+                  t: "Permite gerir melhor a recolha de resíduos e a energia.",
                 },
                 {
                   k: "F",
-                  t: "Pode ser usada em áreas como a educação, o comércio ou os jogos.",
+                  t: "Pode excluir quem não tem acesso à Internet ou não sabe usar as aplicações.",
                 },
               ],
               answer: ["A", "B"],
             },
           ],
-          hint: "Na RA, o mundo real continua visível. Nas desvantagens, pensem em distração e em depender de um equipamento específico.",
+          hint: "Na RA, o mundo real continua visível. Nas vantagens, pensem em apoio visual e em situações práticas do dia a dia.",
         },
         {
           id: 4,
           title: "A Fuga do Mundo Virtual",
           tech: "Realidade Virtual (RV)",
           story:
-            "Registo da estação espacial: os técnicos testavam uma simulação de treino em realidade virtual. Ao colocar os óculos, o utilizador entra num ambiente 3D que lhe dá a sensação de estar presente noutro lugar. Pode manipular objetos, e o sistema adapta a experiência aos seus movimentos. Uma falha bloqueou o módulo. Antes de a simulação ser perdida, reconstruam o que se sabe sobre a realidade virtual: as suas características, onde está presente e os riscos que traz.",
+            "Registo da estação espacial: os técnicos testavam uma simulação de treino em realidade virtual. Ao colocar os óculos, o utilizador entra num ambiente 3D que lhe dá a sensação de estar presente noutro lugar, e o sistema adapta a experiência aos seus movimentos. Para recuperar o módulo, a equipa tem de identificar as características, as situações do dia-a-dia e as desvantagens da Realidade Virtual.",
           mission:
             "Concluam as três etapas: características, situações do dia-a-dia e desvantagens.",
           stages: [
@@ -1226,25 +1212,25 @@
                   k: "D",
                   t: "O utilizador fica desligado do que o rodeia durante a utilização.",
                 },
-                { k: "E", t: "Utiliza óculos ou ecrãs que cobrem os olhos." },
+                { k: "E", t: "Automatiza a análise de grandes volumes de dados." },
                 {
                   k: "F",
-                  t: "Cria objetos 3D que o utilizador consegue ver de vários ângulos.",
+                  t: "Precisa de muitos dados e pode ser difícil perceber porque decide como decide.",
                 },
               ],
               answer: ["C", "D"],
             },
           ],
-          hint: "Na RV o utilizador fica dentro de um mundo digital. Nas vantagens, pensem em treino seguro e em viagens virtuais. Nas desvantagens, pensem no corpo e no isolamento.",
+          hint: "Na RV o utilizador fica dentro de um mundo digital. Nas desvantagens, pensem no corpo e no isolamento.",
         },
         {
           id: 5,
           title: "A Rede Silenciosa",
           tech: "Internet das Coisas (IoT)",
           story:
-            "Registo de rede: a Internet das Coisas liga objetos, sensores e outros equipamentos que normalmente não são computadores, para que recolham dados, comuniquem entre si e possam ser controlados à distância. Uma falha deixou vários dispositivos da rede FUTURO sem enviar informação. Antes de a rede voltar a funcionar, a equipa tem de identificar as características desta tecnologia, as situações do dia-a-dia em que está presente e as suas vantagens.",
+            "Registo de rede: uma falha deixou vários dispositivos da rede FUTURO sem enviar informação. A Internet das Coisas liga objetos, sensores e outros equipamentos que normalmente não são computadores, para que recolham dados, comuniquem entre si e possam ser controlados à distância. Para recuperar o módulo, a equipa tem de identificar as características, as situações do dia-a-dia e as vantagens da Internet das Coisas.",
           mission:
-            "Concluam as três etapas: características, situações do dia-a-dia e vantagens e desvantagens.",
+            "Concluam as três etapas: características, situações do dia-a-dia e vantagens.",
           stages: [
             {
               label: "Características",
@@ -1309,21 +1295,21 @@
                 },
                 {
                   k: "E",
-                  t: "Os dispositivos usam sensores e ligação sem fios.",
+                  t: "Ajuda a visualizar um produto antes de o comprar.",
                 },
-                { k: "F", t: "Podem ser de uso doméstico ou industrial." },
+                { k: "F", t: "Pode distrair o utilizador do que se passa à sua volta." },
               ],
               answer: ["A", "B"],
             },
           ],
-          hint: "Na IoT, os objetos ligam-se à Internet e trocam dados. Nas desvantagens, pensem em segurança e em dados pessoais.",
+          hint: "Na IoT, os objetos ligam-se à Internet e trocam dados. Nas vantagens, pensem em poupança de recursos e no controlo à distância.",
         },
         {
           id: 6,
           title: "A Cidade do Futuro",
           tech: "Smart Cities (Cidades Inteligentes)",
           story:
-            "Registo do painel de gestão urbana da cidade FUTURO: os sensores de trânsito, de iluminação e de resíduos continuam a enviar dados, mas o sistema que os organiza foi bloqueado. A cidade quer usar a tecnologia para melhorar a qualidade de vida dos cidadãos, e os técnicos precisam de perceber o que torna uma cidade inteligente, onde essa tecnologia está presente e o que traz de bom e de mau. Antes de reativarem o painel, identifiquem as características, as situações do dia-a-dia e as desvantagens das Smart Cities.",
+            "Registo do painel de gestão urbana da cidade FUTURO: os sensores de trânsito, de iluminação e de resíduos continuam a enviar dados, mas o sistema que os organiza foi bloqueado. A cidade quer usar a tecnologia para melhorar a qualidade de vida dos cidadãos. Para recuperar o módulo, a equipa tem de identificar as características, as situações do dia-a-dia e as desvantagens das Smart Cities.",
           mission:
             "Concluam as três etapas: características, situações do dia-a-dia e desvantagens.",
           stages: [
@@ -1396,11 +1382,11 @@
                 },
                 {
                   k: "E",
-                  t: "Usa sensores e sistemas de informação ligados em rede.",
+                  t: "Permite treinar em situações perigosas, sem risco real.",
                 },
                 {
                   k: "F",
-                  t: "Pode ser aplicada em cidades de diferentes dimensões.",
+                  t: "O utilizador fica desligado do que o rodeia durante a utilização.",
                 },
               ],
               answer: ["C", "D"],
@@ -1495,7 +1481,6 @@
         c.textContent = fmt(S.remaining)
         c.classList.toggle("low", S.remaining < 300)
         $("wordView").textContent = [...S.solved].map((id) => letterFor(id)).concat(Array(6 - S.solved.size).fill("_")).join(" ")
-        $("penCount").textContent = S.penalties + " min"
         $("bar").style.width = (S.solved.size / 6) * 100 + "%"
       }
 
@@ -1541,7 +1526,7 @@
             const solved = S.solved.has(d.id)
             const unlocked = isUnlocked(d.id)
             return `<button class="card ${solved ? "solved" : ""} ${unlocked ? "" : "locked"}" ${unlocked ? "" : "disabled"} onclick="openDossier(${d.id})">
-      <span class="num">📁 DOSSIER ${d.id}</span>
+      <span class="num">📁 DESAFIO ${d.id}</span>
       <h4>${d.title}</h4>
       <span class="tech">${d.tech}</span>
       <span class="status">${solved ? "Resolvido" : unlocked ? "Por resolver" : "🔒 Bloqueado"}</span>
@@ -1555,7 +1540,7 @@
       function openDossier(id) {
         if (S.ended) return
         if (!isUnlocked(id)) {
-          toast("Resolvam o dossier anterior para desbloquear este")
+          toast("Resolvam o desafio anterior para desbloquear este")
           return
         }
         S.current = id
@@ -1576,7 +1561,7 @@
         if (e.key === "Escape" && S.current) closeModal()
       })
 
-      // Opções baralhadas por equipa, dossier e etapa: a letra mostrada muda, a resposta mantém-se
+      // Opções baralhadas por equipa, desafio e etapa: a letra mostrada muda, a resposta mantém-se
       function shuffledOptions(d, si) {
         const arr = d.stages[si].options.map((o) => ({ ...o }))
         let seed = S.teamNo * 997 + d.id * 131 + si * 17 + 3
@@ -1628,7 +1613,7 @@
 
         if (S.solved.has(id)) {
           inner = `<div class="success">
-      <div class="kicker">Dossier resolvido</div>
+      <div class="kicker">Desafio resolvido</div>
       <div class="big">${letterFor(id)}</div>
       <p>Letra recebida para a palavra da equipa. Guardem-na.</p>
       <button class="btn primary" onclick="closeModal()">Continuar</button>
@@ -1644,8 +1629,8 @@
       <div id="hintBox">${hinted ? `<div class="hint"><b>Pista:</b> ${d.hint}</div>` : ""}</div>
       <div class="feedback" id="fb"></div>
       <div class="actions-row">
-        <div><button class="btn warn" ${hinted ? "disabled" : ""} onclick="useHint(${id})">Pedir pista (−1 min)</button></div>
-        <div><button class="btn primary" onclick="validate(${id})">Validar dossier</button></div>
+        <div><button class="btn warn" ${hinted ? "disabled" : ""} onclick="useHint(${id})">Pedir pista</button></div>
+        <div><button class="btn primary" onclick="validate(${id})">Validar desafio</button></div>
       </div>`
         }
         $("modal").innerHTML =
@@ -1670,7 +1655,7 @@
         S.penalties++
         S.remaining -= CONFIG.PENALTY_SECONDS
         updateHUD()
-        toast("Pista desbloqueada · −1 minuto")
+        toast("Pista desbloqueada")
         saveProgress()
         renderModal()
       }
@@ -1696,7 +1681,7 @@
           updateHUD()
           renderCards()
           renderModal()
-          toast("Dossier " + id + " resolvido")
+          toast("Desafio " + id + " resolvido")
           saveProgress()
         } else {
           const fb = $("fb")
@@ -1768,11 +1753,11 @@
           txt += "\nPosições reveladas: " + revealed
         }
         $("keyHint").textContent = txt
-        $("keyHintBtn").textContent = n === 0 ? "Pedir pista (sem penalização)" : "Revelar mais uma letra (−1 min)"
+        $("keyHintBtn").textContent = n === 0 ? "Pedir pista (sem penalização)" : "Revelar mais uma letra"
         $("keyHintBtn").disabled = n >= len
       }
 
-      // 1.ª pista: descrição, sem penalização. Pistas seguintes: revelam uma letra, com −1 minuto cada
+      // 1.ª pista: descrição, sem penalização. Pistas seguintes: revelam uma letra, sem penalização de tempo
       function useKeyHint() {
         if (S.ended) return
         const n = S.keyHints || 0
@@ -1783,7 +1768,7 @@
           S.penalties++
           S.remaining -= CONFIG.PENALTY_SECONDS
           updateHUD()
-          toast("Letra revelada · −1 minuto")
+          toast("Letra revelada")
           saveProgress()
         }
         renderScrambled()
@@ -1808,7 +1793,7 @@
           $("finalPrompt").classList.add("hidden")
           $("finalSuccess").classList.remove("hidden")
           $("finalSuccess").innerHTML =
-            `<p>Palavra-chave aceite. Sistema FUTURO restaurado.</p><div class="big" style="font-family:Orbitron,sans-serif;font-size:34px;color:var(--ok)">${S.word}</div><p>Tempo final: ${fmt(S.remaining)} · Penalizações: ${S.penalties} min</p>`
+            `<p>Palavra-chave aceite. Sistema FUTURO restaurado.</p><div class="big" style="font-family:Orbitron,sans-serif;font-size:34px;color:var(--ok)">${S.word}</div><p>Tempo final: ${fmt(S.remaining)}</p>`
         } else {
           $("keyFb").textContent =
             "Palavra-chave incorreta. Revejam as letras recebidas."
